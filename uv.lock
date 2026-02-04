@@ -284,7 +284,7 @@ wheels = [
 [[package]]
 name = "funcy"
 version = "2.1"
-source = { git = "https://github.com/Suor/funcy.git#a876c7e1cf11e7c746e91fce4632ebfa93865428" }
+source = { git = "https://github.com/suor/funcy.git#a876c7e1cf11e7c746e91fce4632ebfa93865428" }
 
 [[package]]
 name = "funcy-pipe"
@@ -319,7 +319,7 @@ docs = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "funcy", git = "https://github.com/Suor/funcy.git" }]
+requires-dist = [{ name = "funcy", git = "https://github.com/suor/funcy.git" }]
 
 [package.metadata.requires-dev]
 dev = [

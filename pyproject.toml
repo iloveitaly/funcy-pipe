@@ -25,8 +25,7 @@ build-backend = "uv_build"
 module-root = ""
 
 [tool.uv.sources.funcy]
-git = "https://github.com/Suor/funcy.git"
-
+git = "https://github.com/suor/funcy.git"
 [dependency-groups]
 dev = [
     "pytest>=8.3.3",
