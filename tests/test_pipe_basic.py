@@ -71,6 +71,24 @@ def test_reduce():
     assert fp.__all__.count("reduce") == 1
 
 
+def test_pipe_first_collection_functions():
+    assert {"a": 1, "b": 2, "c": 3} | fp.project(["a", "c"]) == {"a": 1, "c": 3}
+    assert {"a": 1, "b": 2} | fp.flip() == {1: "a", 2: "b"}
+    assert {"a": {"b": 1}} | fp.has_path(["a", "b"]) is True
+    assert {"a": {"b": 1}} | fp.get_lax(["a", "x"], default=99) == 99
+    assert {"a": {"b": 1}} | fp.set_in(["a", "b"], 2) == {"a": {"b": 2}}
+    assert {"a": {"b": 1}} | fp.update_in(["a", "b"], lambda x: x + 1) == {
+        "a": {"b": 2}
+    }
+    assert {"a": {"b": 1, "c": 2}} | fp.del_in(["a", "b"]) == {"a": {"c": 2}}
+    assert [1, 2, 3, 2] | fp.lwithout(2) == [1, 3]
+    assert ["a", "bb", "c"] | fp.ldistinct(len) == ["a", "bb"]
+    assert "hello_world" | fp.cut_prefix("hello_") == "world"
+    assert "hello_world" | fp.cut_suffix("_world") == "hello"
+    assert [1, 2, 3] | fp.lsums(10) == [11, 13, 16]
+    assert ["a", "b"] | fp.linvoke("upper") == ["A", "B"]
+
+
 # TODO if the left object has a __or__ method, the right side __ror__ is ignored and you'll get a type error!
 # def test_to_list_with_dict_items():
 #     assert {"a": 1, "b": 2} | fp.iteritems() | fp.to_list() == [("a", 1), ("b", 2)]

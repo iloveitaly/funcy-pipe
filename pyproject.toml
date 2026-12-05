@@ -62,7 +62,10 @@ norecursedirs = [
 ]
 
 [tool.ty.src]
-exclude = ["examples/", "playground/", "tmp/", ".venv/", "tests/"]
+exclude = ["examples/", "playground/", "tmp/", ".venv/", "tests/*", "!tests/test_typing.py"]
+
+[tool.ty.rules]
+unused-ignore-comment = "error"
 
 [tool.ruff]
 extend-exclude = ["playground.py", "playground/"]

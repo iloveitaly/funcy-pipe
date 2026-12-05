@@ -7,8 +7,47 @@ from .pipe import PipeFirst, PipeSecond
 
 __all__ = []
 
-# where the first param is the iterable
-PIPE_FIRST_EXCEPTIONS = ["omit", "iteritems", "itervalues", "empty", "compact"]
+# where the first param is the iterable / collection / target value
+PIPE_FIRST_EXCEPTIONS = [
+    # colls
+    "omit",
+    "project",
+    "iteritems",
+    "itervalues",
+    "empty",
+    "compact",
+    "flip",
+    "where",
+    "lwhere",
+    "invoke",
+    "linvoke",
+    "is_distinct",
+    "get_lax",
+    "set_in",
+    "update_in",
+    "del_in",
+    "has_path",
+    # seqs
+    "without",
+    "lwithout",
+    "distinct",
+    "ldistinct",
+    "flatten",
+    "lflatten",
+    "with_prev",
+    "with_next",
+    "sums",
+    "lsums",
+    "accumulate",
+    # strings
+    "cut_prefix",
+    "cut_suffix",
+    # tree
+    "tree_leaves",
+    "ltree_leaves",
+    "tree_nodes",
+    "ltree_nodes",
+]
 # do not wrap these with Pipe object
 PIPE_FIRST_OMISSIONS = [
     "partial",
