@@ -24,8 +24,8 @@ PIPE_FIRST_OMISSIONS = [
     "get_in",
 ]
 
-# hand crafted things that will never be piped
-EXCLUSIONS = ["ContextDecorator", "ErrorRateExceeded", "LazyObject"]
+# hand crafted things that will never be piped (or have custom wrappers below)
+EXCLUSIONS = ["ContextDecorator", "ErrorRateExceeded", "LazyObject", "reduce"]
 
 
 def export(func):
@@ -116,12 +116,12 @@ def pipe(func):
     return PipeFirst(func)
 
 
-# TODO should document in funcy and remove this
-# https://github.com/Suor/funcy/commit/bbc249672df3839fc0e3f3fc9fbb4483978886b5
+# funcy 2.1 re-exports functools.reduce(func, iterable[, initial]), where iterable is the
+# second arg rather than the last, so PipeSecond breaks when initial is passed positionally.
 @PipeFirst
 @export
-def reduce(iterable, func, initial):
-    return functools.reduce(func, iterable, initial)
+def reduce(iterable, func, *initial):
+    return functools.reduce(func, iterable, *initial)
 
 
 @PipeFirst

@@ -90,7 +90,7 @@ def generate_pyi(module_name: str):
     import funcy_pipe
 
     # __all__ is filled in at import time and is not declared on the generated stub.
-    exported = funcy_pipe.__all__  # pyright: ignore[reportAttributeAccessIssue]
+    exported = funcy_pipe.__all__  # ty: ignore[missing-attribute]
     all_objects = list(dict.fromkeys(exported))
 
     extension_names = discover_extensions()

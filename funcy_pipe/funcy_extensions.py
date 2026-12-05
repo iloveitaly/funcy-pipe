@@ -10,6 +10,10 @@ import funcy_pipe as fp
 from funcy_pipe.pipe import PipeFirst, PipeSecond
 
 
+def _register(func, wrapper=PipeFirst):
+    setattr(fp, func.__name__, wrapper(func))
+
+
 # https://github.com/Suor/funcy/pull/143
 def where_not(mappings, **cond):
     """Iterates over mappings containing all pairs not in cond."""
@@ -18,7 +22,7 @@ def where_not(mappings, **cond):
     return filter(match, mappings)
 
 
-fp.where_not = PipeFirst(where_not)
+_register(where_not)
 
 
 def where_not_attr(objects, **cond):
@@ -27,7 +31,7 @@ def where_not_attr(objects, **cond):
     return filter(match, objects)
 
 
-fp.where_not_attr = PipeFirst(where_not_attr)
+_register(where_not_attr)
 
 
 # https://github.com/Suor/funcy/pull/140
@@ -37,7 +41,7 @@ def where_attr(objects, **cond):
     return filter(match, objects)
 
 
-fp.where_attr = PipeFirst(where_attr)
+_register(where_attr)
 
 
 # NOTE this replaces an existing method
@@ -50,7 +54,7 @@ def pluck(key, mappings):
         return map(itemgetter(key), mappings)
 
 
-fp.pluck = PipeSecond(pluck)
+_register(pluck, PipeSecond)
 
 
 # https://github.com/Suor/funcy/pull/147
@@ -60,7 +64,7 @@ def shuffled(seq):
     return new_seq
 
 
-fp.shuffled = PipeFirst(shuffled)
+_register(shuffled)
 
 
 # TODO propose as funcy addition
@@ -73,7 +77,7 @@ def sample(seq):
     return random.choice(seq)
 
 
-fp.sample = PipeFirst(sample)
+_register(sample)
 
 
 # TODO propose as funcy addition
@@ -81,7 +85,7 @@ def join_str(sep, seq):
     return sep.join(seq)
 
 
-fp.join_str = PipeSecond(join_str)
+_register(join_str, PipeSecond)
 
 
 # TODO propose as funcy addition
@@ -94,7 +98,7 @@ def sort(iterable, key=None, reverse=False):
     return sorted(iterable, key=key, reverse=reverse)
 
 
-fp.sort = PipeFirst(sort)
+_register(sort)
 
 
 def reject(coll, pred: Callable):
@@ -102,7 +106,7 @@ def reject(coll, pred: Callable):
     return filter(f.complement(pred), coll)
 
 
-fp.reject = PipeFirst(reject)
+_register(reject)
 
 
 def detect(mappings, **cond):
@@ -112,7 +116,7 @@ def detect(mappings, **cond):
     return f.first(f.filter(match, mappings))
 
 
-fp.detect = PipeFirst(detect)
+_register(detect)
 
 
 def detect_attr(objects, **cond):
@@ -122,7 +126,7 @@ def detect_attr(objects, **cond):
     return f.first(f.filter(match, objects))
 
 
-fp.detect_attr = PipeFirst(detect_attr)
+_register(detect_attr)
 
 
 def dig(path, data, *, default=None):
@@ -153,7 +157,7 @@ def dig(path, data, *, default=None):
         raise
 
 
-fp.dig = PipeSecond(dig)
+_register(dig, PipeSecond)
 
 
 def patch():
@@ -164,7 +168,7 @@ def patch():
         setattr(f, func.__name__, func)
         f.__all__.append(func.__name__)
         # __all__ is built dynamically and is not declared on the generated stub.
-        exported = fp.__all__  # pyright: ignore[reportAttributeAccessIssue]
+        exported = fp.__all__  # ty: ignore[missing-attribute]
         exported.append(func.__name__)
 
     f.lmap(

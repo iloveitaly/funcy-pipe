@@ -29,22 +29,12 @@ lint FILES=".":
         # CI mode: GitHub-friendly output
         uv run ruff check --output-format=github {{FILES}} || exit_code=$?
         uv run ruff format --check {{FILES}} || exit_code=$?
-
-        uv run pyright {{FILES}} --outputjson > pyright_report.json || exit_code=$?
-        jq -r \
-            --arg root "$GITHUB_WORKSPACE/" \
-            '
-                .generalDiagnostics[] |
-                .file as $file |
-                ($file | sub("^\\Q\($root)\\E"; "")) as $rel_file |
-                "::\(.severity) file=\($rel_file),line=\(.range.start.line),endLine=\(.range.end.line),col=\(.range.start.character),endColumn=\(.range.end.character)::\($rel_file):\(.range.start.line): \(.message)"
-            ' < pyright_report.json
-        rm pyright_report.json
+        uv run ty check --output-format=github {{FILES}} || exit_code=$?
     else
         # Local mode: regular output
         uv run ruff check {{FILES}} || exit_code=$?
         uv run ruff format --check {{FILES}} || exit_code=$?
-        uv run pyright {{FILES}} || exit_code=$?
+        uv run ty check {{FILES}} || exit_code=$?
     fi
 
     if [ $exit_code -ne 0 ]; then

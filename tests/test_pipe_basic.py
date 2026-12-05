@@ -55,6 +55,22 @@ def test_dig():
         _ = {"a": {"b": 1}} | fp.dig("a.x")
 
 
+def test_split_keys():
+    data = {"a": 1, "_b": 2, "c": 3}
+    assert data | fp.split_keys(lambda k: not k.startswith("_")) == (
+        {"a": 1, "c": 3},
+        {"_b": 2},
+    )
+    assert data | fp.split_keys(r"^_") == ({"_b": 2}, {"a": 1, "c": 3})
+
+
+def test_reduce():
+    assert [1, 2, 3, 4] | fp.reduce(lambda a, b: a + b) == 10
+    assert [1, 2, 3, 4] | fp.reduce(lambda a, b: a + b, 10) == 20
+    assert [] | fp.reduce(lambda a, b: a + b, None) is None
+    assert fp.__all__.count("reduce") == 1
+
+
 # TODO if the left object has a __or__ method, the right side __ror__ is ignored and you'll get a type error!
 # def test_to_list_with_dict_items():
 #     assert {"a": 1, "b": 2} | fp.iteritems() | fp.to_list() == [("a", 1), ("b", 2)]
