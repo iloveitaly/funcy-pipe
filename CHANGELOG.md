@@ -25,6 +25,26 @@
 
 
 
+## [0.15.0](https://github.com/iloveitaly/funcy-pipe/compare/v0.14.0...v0.15.0) (2026-12-05)
+
+
+### Features
+
+* add py.typed, typed pipe protocols, and fix PIPE_FIRST_EXCEPTIONS ([72e8706](https://github.com/iloveitaly/funcy-pipe/commit/72e870671e104e442093a4295fcca25e4c6d8f1f))
+* require funcy&gt;=2.1, fix reduce export, and switch typechecker to ty ([1c5083d](https://github.com/iloveitaly/funcy-pipe/commit/1c5083dda8bada10ec10f44f5cee40024bbd34fc))
+* **typing:** add typed pipe stubs and py.typed marker ([72e8706](https://github.com/iloveitaly/funcy-pipe/commit/72e870671e104e442093a4295fcca25e4c6d8f1f))
+
+
+### Bug Fixes
+
+* dedupe __all__ in generate_stub and linter-safe getattr ([4a0faf3](https://github.com/iloveitaly/funcy-pipe/commit/4a0faf39f07800c13f2265119e1dee8a9bd24b55))
+* support optional initial argument in reduce ([1c5083d](https://github.com/iloveitaly/funcy-pipe/commit/1c5083dda8bada10ec10f44f5cee40024bbd34fc))
+
+
+### Documentation
+
+* update install instructions to use uv over poetry ([41e84cd](https://github.com/iloveitaly/funcy-pipe/commit/41e84cd22f8c98d5468a96fc3fe136e1ea27644a))
+
 ## [0.11.2](https://github.com/iloveitaly/funcy-pipe/compare/v0.11.1...v0.11.2) (2025-09-10)
 
 
@@ -40,6 +60,3 @@
 ### Bug Fixes
 
 * more pipe omissions ([61a7db6](https://github.com/iloveitaly/funcy-pipe/commit/61a7db6656a80671cb4fb8956c6854fc418458c3))
-
-
-
