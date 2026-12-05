@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import ast
+import inspect
 from collections import defaultdict
 from collections.abc import Iterator
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import funcy_pipe as fp
+from funcy_pipe import funcy_extensions
 
 if TYPE_CHECKING:
     from typing_extensions import assert_type
@@ -132,6 +136,65 @@ def test_sequence_and_string_pipe_types() -> None:
     assert_type(shuffled_words, list[str])
     assert sorted(shuffled_words) == sorted(words)
 
+    chunks = words | fp.lchunks(2)
+    assert_type(chunks, list[list[str]])
+    assert chunks == [["a", "bb"], ["ccc"]]
+
+    interposed = words | fp.interpose(0) | fp.to_list
+    assert_type(interposed, list[str | int])
+    assert interposed == ["a", 0, "bb", 0, "ccc"]
+
+    reps = ["a", "b", "a"] | fp.count_reps
+    assert_type(reps, defaultdict[str, int])
+    assert dict(reps) == {"a": 2, "b": 1}
+
+    walked_list = words | fp.walk(len)
+    assert_type(walked_list, list[int])
+    assert walked_list == [1, 2, 3]
+
+    selected_list = words | fp.select(lambda s: len(s) > 1)
+    assert_type(selected_list, list[str])
+    assert selected_list == ["bb", "ccc"]
+
+    zipped = [1, 2] | fp.zipdict(["a", "b"])
+    assert_type(zipped, dict[str, int])
+    assert zipped == {"a": 1, "b": 2}
+
+    matched = "abc 123" | fp.re_test(r"\d+")
+    assert_type(matched, bool)
+    assert matched is True
+
+    has_nested = {"a": {"b": 1}} | fp.has_path(["a", "b"])
+    assert_type(has_nested, bool)
+    assert has_nested is True
+
+
+def test_funcy_pipe_additions_types() -> None:
+    rows: list[dict[str, int]] = [{"key": 1, "keep": 10}, {"key": 2, "keep": 20}]
+    pmapped = rows | fp.pmap(fp.omit(["key"])) | fp.to_list
+    assert_type(pmapped, list[dict[str, int]])
+    assert pmapped == [{"keep": 10}, {"keep": 20}]
+
+    def add_ints(a: int, b: int) -> int:
+        return a + b
+
+    nums: list[int] = [1, 2, 3, 4]
+    total = nums | fp.reduce(add_ints)
+    assert_type(total, int)
+    assert total == 10
+
+    total_init = nums | fp.reduce(add_ints, 10)
+    assert_type(total_init, int)
+    assert total_init == 20
+
+    single = fp.exactly_one(["only"])
+    assert_type(single, str)
+    assert single == "only"
+
+    piped = "hello" | fp.pipe(len)
+    assert_type(piped, int)
+    assert piped == 5
+
 
 def test_negative_pipe_types() -> None:
     if TYPE_CHECKING:
@@ -140,3 +203,36 @@ def test_negative_pipe_types() -> None:
         _bad_omit = nums | fp.omit(["a"])  # ty: ignore[unsupported-operator]
         _bad_map = nums | fp.map(str.upper)  # ty: ignore[unsupported-operator]
         _bad_join = nums | fp.join_str(",")  # ty: ignore[unsupported-operator]
+        _bad_re = nums | fp.re_test(r"\d+")  # ty: ignore[unsupported-operator]
+
+
+def test_stub_covers_all_exports() -> None:
+    assert fp.__file__ is not None
+    stub_path = Path(fp.__file__).with_suffix(".pyi")
+    tree = ast.parse(stub_path.read_text())
+
+    stub_names: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if not node.name.startswith("_"):
+                stub_names.add(node.name)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            if not node.target.id.startswith("_"):
+                stub_names.add(node.target.id)
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                # PEP 484 redundant alias (`from mod import x as x`) marks a public re-export.
+                if alias.asname == alias.name and not alias.name.startswith("_"):
+                    stub_names.add(alias.name)
+
+    exported = fp.__all__  # ty: ignore[missing-attribute]
+    runtime_exports = set(exported) | {
+        name
+        for name, _ in inspect.getmembers(funcy_extensions, inspect.isfunction)
+        if not name.startswith("_")
+    }
+
+    missing = sorted(runtime_exports - stub_names)
+    extra = sorted(stub_names - runtime_exports)
+    assert not missing, f"Missing from funcy_pipe/__init__.pyi: {missing}"
+    assert not extra, f"Extra names in funcy_pipe/__init__.pyi: {extra}"
