@@ -55,6 +55,7 @@ Follow these rules whenever editing `funcy_pipe/__init__.pyi`:
    - `list` and `set` are invariant. For `compact`, keep non-optional overloads (`list[_T] -> list[_T]`, `set[_T] -> set[_T]`) alongside `list[_T | None] -> list[_T]` so `list[int] | fp.compact()` doesn't fall through to `Iterator[int]`.
    - For protocols whose `__ror__` returns `list[_R]` or `dict[_K, _V]` (invariant), use invariant `_R` / `_K` / `_V` on `Protocol[...]` — `ty` errors on invalid variance (`invalid-protocol`).
    - For functions like `walk(len)` where `len` takes `Sized` and the LHS is `list[str]`, avoid putting the element type on `Protocol[...]` so `list[str]` isn't rejected against invariant `list[Sized]`.
+   - `Mapping[KT, VT_co]` is invariant in `KT`. For key-transforming pipes like `walk_keys(len)`, type `__ror__`'s input with a read-only covariant `_ItemsMapping[_K_contra, _V]` (`def items(self) -> Iterable[tuple[_K_co, _V_co]]: ...`) so `dict[str, str] | fp.walk_keys(len)` works while `{1: "a"} | fp.walk_keys(str.lower)` still errors.
 
 5. **Accept `funcy`'s extended predicate and function semantics.**
    Many `funcy` helpers (`filter`, `select_keys`, `split_keys`, `all`, `map`, `group_by`, etc.) accept regex strings, `Pattern`, `Mapping`, `AbstractSet`, `int`, `slice`, or `None` in addition to callables. Provide a typed `Callable` overload first for inference, plus an extended-func/pred overload so valid `funcy` calls like `d | fp.split_keys(r"^_")` and `xs | fp.all({"ok", "skip"})` do not produce false errors.

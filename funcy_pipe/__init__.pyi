@@ -13,8 +13,11 @@ _T_contra = TypeVar("_T_contra", contravariant=True)
 _R = TypeVar("_R")
 _R_co = TypeVar("_R_co", covariant=True)
 _K = TypeVar("_K")
+_K_co = TypeVar("_K_co", covariant=True)
+_K_contra = TypeVar("_K_contra", contravariant=True)
 _K2 = TypeVar("_K2")
 _V = TypeVar("_V")
+_V_co = TypeVar("_V_co", covariant=True)
 _V_contra = TypeVar("_V_contra", contravariant=True)
 _V2 = TypeVar("_V2")
 _M = TypeVar("_M", bound=Mapping[Any, Any])
@@ -202,8 +205,11 @@ class _WalkPipe(Protocol[_R]):
 class _SplitKeysPipe(Protocol):
     def __ror__(self, other: Mapping[_K, _V]) -> tuple[dict[_K, _V], dict[_K, _V]]: ...
 
-class _WalkKeysPipe(Protocol[_K, _K2]):
-    def __ror__(self, other: Mapping[_K, _V]) -> dict[_K2, _V]: ...
+class _ItemsMapping(Protocol[_K_co, _V_co]):
+    def items(self) -> Iterable[tuple[_K_co, _V_co]]: ...
+
+class _WalkKeysPipe(Protocol[_K_contra, _K2]):
+    def __ror__(self, other: _ItemsMapping[_K_contra, _V]) -> dict[_K2, _V]: ...
 
 class _WalkValuesPipe(Protocol[_V_contra, _V2]):
     def __ror__(self, other: Mapping[_K, _V_contra]) -> dict[_K, _V2]: ...

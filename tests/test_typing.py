@@ -74,6 +74,10 @@ def test_mapping_pipe_types() -> None:
     assert_type(walked_keys, dict[str, str])
     assert walked_keys == {"streetname": "Main", "city": "Boulder", "state": "CO"}
 
+    walked_keys_len = parsed | fp.walk_keys(len)
+    assert_type(walked_keys_len, dict[int, str])
+    assert walked_keys_len == {10: "Main", 4: "Boulder", 5: "CO"}
+
     flipped = {"a": 1, "b": 2} | fp.flip
     assert_type(flipped, dict[int, str])
     assert flipped == {1: "a", 2: "b"}
@@ -168,6 +172,22 @@ def test_sequence_and_string_pipe_types() -> None:
     assert_type(has_nested, bool)
     assert has_nested is True
 
+    str_joined = words | fp.str_join("-")
+    assert_type(str_joined, str)
+    assert str_joined == "a-bb-ccc"
+
+    distinct_flag = words | fp.is_distinct()
+    assert_type(distinct_flag, bool)
+    assert distinct_flag is True
+
+    dug = {"a": {"b": 1}} | fp.dig("a.b")
+    assert dug == 1
+    assert fp.get_in({"a": {"b": 1}}, ["a", "b"]) == 1
+    assert ({"a": {"b": 1}} | fp.get_lax(["a", "b"])) == 1
+    assert ({"a": {"b": 1}} | fp.update_in(["a", "b"], lambda x: x + 1)) == {
+        "a": {"b": 2}
+    }
+
 
 def test_funcy_pipe_additions_types() -> None:
     rows: list[dict[str, int]] = [{"key": 1, "keep": 10}, {"key": 2, "keep": 20}]
@@ -204,6 +224,7 @@ def test_negative_pipe_types() -> None:
         _bad_map = nums | fp.map(str.upper)  # ty: ignore[unsupported-operator]
         _bad_join = nums | fp.join_str(",")  # ty: ignore[unsupported-operator]
         _bad_re = nums | fp.re_test(r"\d+")  # ty: ignore[unsupported-operator]
+        _bad_walk_keys = {1: "a"} | fp.walk_keys(str.lower)  # ty: ignore[unsupported-operator]
 
 
 def test_stub_covers_all_exports() -> None:
