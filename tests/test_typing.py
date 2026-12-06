@@ -195,6 +195,38 @@ def test_funcy_pipe_additions_types() -> None:
     assert_type(pmapped, list[dict[str, int]])
     assert pmapped == [{"keep": 10}, {"keep": 20}]
 
+    pmapped_walk_vals = rows | fp.pmap(fp.walk_values(str)) | fp.to_list
+    assert_type(pmapped_walk_vals, list[dict[str, str]])
+    assert pmapped_walk_vals == [
+        {"key": "1", "keep": "10"},
+        {"key": "2", "keep": "20"},
+    ]
+
+    pmapped_walk_keys = rows | fp.pmap(fp.walk_keys(len)) | fp.to_list
+    assert_type(pmapped_walk_keys, list[dict[int, int]])
+    assert pmapped_walk_keys == [{3: 1, 4: 10}, {3: 2, 4: 20}]
+
+    pmapped_select = rows | fp.pmap(fp.select_keys(bool)) | fp.to_list
+    assert_type(pmapped_select, list[dict[str, int]])
+    assert pmapped_select == rows
+
+    pmapped_flip = rows | fp.pmap(fp.flip) | fp.to_list
+    assert_type(pmapped_flip, list[dict[int, str]])
+    assert pmapped_flip == [{1: "key", 10: "keep"}, {2: "key", 20: "keep"}]
+
+    nested: list[tuple[int, ...]] = [(1, 2), (3,)]
+    pmapped_lists = nested | fp.pmap(fp.to_list) | fp.to_list
+    assert_type(pmapped_lists, list[list[int]])
+    assert pmapped_lists == [[1, 2], [3]]
+
+    pmapped_prefix = ["a_1", "a_2"] | fp.pmap(fp.cut_prefix("a_")) | fp.to_list
+    assert_type(pmapped_prefix, list[str])
+    assert pmapped_prefix == ["1", "2"]
+
+    pmapped_pipe = ["a", "bb"] | fp.pmap(fp.pipe(len)) | fp.to_list
+    assert_type(pmapped_pipe, list[int])
+    assert pmapped_pipe == [1, 2]
+
     def add_ints(a: int, b: int) -> int:
         return a + b
 
