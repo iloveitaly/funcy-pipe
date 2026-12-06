@@ -25,6 +25,21 @@
 
 
 
+## [0.16.0](https://github.com/iloveitaly/funcy-pipe/compare/v0.15.0...v0.16.0) (2026-12-06)
+
+
+### Features
+
+* **stubs:** add pmap overloads for pipe helpers ([ba44adc](https://github.com/iloveitaly/funcy-pipe/commit/ba44adc23e338d3e6c6f69eb57386f7431542e42))
+* **typing:** replace stub generator with hand-maintained stubs ([231801e](https://github.com/iloveitaly/funcy-pipe/commit/231801ea1276c1c2dd16bcacee600ac018886925))
+
+
+### Bug Fixes
+
+* **typing:** allow covariant key types in walk_keys ([924f879](https://github.com/iloveitaly/funcy-pipe/commit/924f879578610daad3233904c846d5c8beaf7788))
+* **typing:** use covariant _ItemsMapping for walk_keys and expand type tests ([924f879](https://github.com/iloveitaly/funcy-pipe/commit/924f879578610daad3233904c846d5c8beaf7788))
+* **typing:** use nominal pipe classes and explicit pmap overloads ([ba44adc](https://github.com/iloveitaly/funcy-pipe/commit/ba44adc23e338d3e6c6f69eb57386f7431542e42))
+
 ## [0.15.0](https://github.com/iloveitaly/funcy-pipe/compare/v0.14.0...v0.15.0) (2026-12-05)
 
 
