@@ -11,13 +11,24 @@ keywords = [
 ]
 readme = "README.md"
 requires-python = ">=3.8"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
 dependencies = ["funcy>=2.1"]
 authors = [{ name = "Michael Bianco", email = "mike@mikebian.co" }]
 license = { file = "LICENSE" }
 urls = { "Repository" = "https://github.com/iloveitaly/funcy-pipe", "Documentation" = "https://iloveitaly.github.io/funcy-pipe/" }
 
 [build-system]
-requires = ["uv_build>=0.9.0,<0.14"]
+requires = ["uv_build>=0.11.0,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
@@ -26,10 +37,11 @@ module-root = ""
 
 [dependency-groups]
 dev = [
-    "pytest>=8.3.3",
+    "pytest>=8.3.4",
     "ty>=1.2.0",
-    "ruff>=0.8.0",
+    "ruff>=0.15.0",
     "pytest-markdown-docs>=0.5.1",
+    "beautiful-traceback>=1.0.2; python_version >= '3.12'",
 ]
 # Sphinx toolchain for local/CI docs builds — not a published package extra.
 # Markers keep resolution viable for the package's broader requires-python (>=3.8);
@@ -46,8 +58,9 @@ docs = [
 ]
 
 [tool.pytest.ini_options]
-addopts = "--doctest-modules --markdown-docs"
+addopts = "--doctest-modules --markdown-docs --ignore=instructions.md --ignore=AGENTS.md --ignore=tests/AGENTS.md"
 # Sphinx writes markdown into docs/_build; those fences are not tests.
+# LLM instruction files are example snippets, not package doctests.
 norecursedirs = [
     "*.egg",
     ".*",
@@ -66,10 +79,3 @@ exclude = ["examples/", "playground/", "tmp/", ".venv/", "tests/*", "!tests/test
 
 [tool.ty.rules]
 unused-ignore-comment = "error"
-
-[tool.ruff]
-extend-exclude = ["playground.py", "playground/"]
-
-[tool.ruff.lint]
-# do not assign a lambda expression, use a def
-ignore = ["E731"]

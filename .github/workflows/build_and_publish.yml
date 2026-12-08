@@ -7,7 +7,7 @@ on:
   pull_request: {}
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   # avoid build failures due to flaky pypi
@@ -23,7 +23,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Scan the full Git history in just lint.
+          fetch-depth: 0
       - uses: jdx/mise-action@v5
+        with:
+          bootstrap: true
+          bootstrap_args: --update --yes
       - uses: iloveitaly/github-action-direnv-load-and-mask@master
       - run: uv sync
       - run: just lint
@@ -37,16 +43,23 @@ jobs:
           # - macos-latest
         python-version: ["3.14", "3.13", "3.12", "3.11", "3.10", "3.9", "3.8"]
     runs-on: ${{ matrix.os }}
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
-      - run: mise use python@${{ matrix.python-version }}
+        with:
+          bootstrap: true
+          bootstrap_args: --update --yes
+      # Pin the interpreter in this checkout, not in the runner's global config.
+      - run: mise use --path mise.toml "python@$UV_PYTHON"
         env:
           # python-build-standalone 3.8.20 publishes no GitHub artifact attestation.
           MISE_PYTHON_GITHUB_ATTESTATIONS: ${{ matrix.python-version == '3.8' && 'false' || 'true' }}
+      - run: mise exec -- uv venv --clear
       - uses: iloveitaly/github-action-direnv-load-and-mask@master
       - run: uv sync
-      - run: uv run pytest
+      - run: just test
 
   release-please:
     needs: matrix-test
@@ -55,6 +68,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
     permissions:
       contents: write
       issues: write
@@ -73,11 +88,25 @@ jobs:
     if: ${{ needs.release-please.outputs.release_created }}
     permissions:
       id-token: write
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Use the branch tip after release-please updates the project version.
+          ref: ${{ github.ref_name }}
       - uses: jdx/mise-action@v5
+        with:
+          bootstrap: true
+          bootstrap_args: --update --yes
       - uses: iloveitaly/github-action-direnv-load-and-mask@master
       - run: uv sync
       - run: uv build
       - run: uv publish
+      - name: Sync uv.lock
+        run: |
+          uv lock
+          if ! git diff --quiet -- uv.lock; then
+            git add -- uv.lock
+            git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -m "chore(deps): update uv.lock [skip ci]"
+            git push
+          fi
