@@ -52,8 +52,11 @@ jobs:
           bootstrap: true
           bootstrap_args: --update --yes
       # Pin the interpreter in this checkout, not in the runner's global config.
+      # Do not rewrite mise.lock: python-build-standalone 3.8.20 has no
+      # linux-arm64-musl build, so mise refuses to replace the locked 3.14 pin.
       - run: mise use --path mise.toml "python@$UV_PYTHON"
         env:
+          MISE_LOCKFILE: "false"
           # python-build-standalone 3.8.20 publishes no GitHub artifact attestation.
           MISE_PYTHON_GITHUB_ATTESTATIONS: ${{ matrix.python-version == '3.8' && 'false' || 'true' }}
       - run: mise exec -- uv venv --clear
