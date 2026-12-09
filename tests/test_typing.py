@@ -2,10 +2,8 @@ from __future__ import annotations
 
 import ast
 import inspect
-from collections import defaultdict
-from collections.abc import Iterator
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, DefaultDict, Dict, Iterator, List, Optional, Union
 
 import funcy_pipe as fp
 from funcy_pipe import funcy_extensions
@@ -25,23 +23,23 @@ def test_map_filter_to_list_types() -> None:
     assert_type(mapped_iter, Iterator[str])
 
     mapped_list_called = mapped_iter | fp.to_list()
-    assert_type(mapped_list_called, list[str])
+    assert_type(mapped_list_called, List[str])
     assert mapped_list_called == ["1", "2", "3"]
 
     mapped_list_bare = nums | fp.map(str) | fp.to_list
-    assert_type(mapped_list_bare, list[str])
+    assert_type(mapped_list_bare, List[str])
     assert mapped_list_bare == ["1", "2", "3"]
 
     lmapped = nums | fp.lmap(str)
-    assert_type(lmapped, list[str])
+    assert_type(lmapped, List[str])
     assert lmapped == ["1", "2", "3"]
 
     filtered = nums | fp.filter(lambda x: x > 1) | fp.to_list()
-    assert_type(filtered, list[int])
+    assert_type(filtered, List[int])
     assert filtered == [2, 3]
 
     lfiltered = nums | fp.lfilter(lambda x: x > 1)
-    assert_type(lfiltered, list[int])
+    assert_type(lfiltered, List[int])
     assert lfiltered == [2, 3]
 
 
@@ -49,58 +47,58 @@ def test_mapping_pipe_types() -> None:
     parsed: dict[str, str] = {"StreetName": "Main", "City": "Boulder", "State": "CO"}
 
     projected = parsed | fp.project(["StreetName"])
-    assert_type(projected, dict[str, str])
+    assert_type(projected, Dict[str, str])
     assert projected == {"StreetName": "Main"}
 
     omitted = parsed | fp.omit(["State"])
-    assert_type(omitted, dict[str, str])
+    assert_type(omitted, Dict[str, str])
     assert omitted == {"StreetName": "Main", "City": "Boulder"}
 
     selected = parsed | fp.select_keys(lambda k: k.startswith("S"))
-    assert_type(selected, dict[str, str])
+    assert_type(selected, Dict[str, str])
     assert selected == {"StreetName": "Main", "State": "CO"}
 
     passed, failed = parsed | fp.split_keys(r"^S")
-    assert_type(passed, dict[str, str])
-    assert_type(failed, dict[str, str])
+    assert_type(passed, Dict[str, str])
+    assert_type(failed, Dict[str, str])
     assert passed == {"StreetName": "Main", "State": "CO"}
     assert failed == {"City": "Boulder"}
 
     walked_vals = parsed | fp.walk_values(len)
-    assert_type(walked_vals, dict[str, int])
+    assert_type(walked_vals, Dict[str, int])
     assert walked_vals == {"StreetName": 4, "City": 7, "State": 2}
 
     walked_keys = parsed | fp.walk_keys(str.lower)
-    assert_type(walked_keys, dict[str, str])
+    assert_type(walked_keys, Dict[str, str])
     assert walked_keys == {"streetname": "Main", "city": "Boulder", "state": "CO"}
 
     walked_keys_len = parsed | fp.walk_keys(len)
-    assert_type(walked_keys_len, dict[int, str])
+    assert_type(walked_keys_len, Dict[int, str])
     assert walked_keys_len == {10: "Main", 4: "Boulder", 5: "CO"}
 
     flipped = {"a": 1, "b": 2} | fp.flip
-    assert_type(flipped, dict[int, str])
+    assert_type(flipped, Dict[int, str])
     assert flipped == {1: "a", 2: "b"}
 
 
 def test_compact_types() -> None:
     opt_list: list[int | None] = [1, None, 2]
     compacted_list = opt_list | fp.compact()
-    assert_type(compacted_list, list[int])
+    assert_type(compacted_list, List[int])
     assert compacted_list == [1, 2]
 
     compacted_list_bare = opt_list | fp.compact
-    assert_type(compacted_list_bare, list[int])
+    assert_type(compacted_list_bare, List[int])
     assert compacted_list_bare == [1, 2]
 
     plain_list: list[int] = [0, 1, 2]
     compacted_plain = plain_list | fp.compact()
-    assert_type(compacted_plain, list[int])
+    assert_type(compacted_plain, List[int])
     assert compacted_plain == [1, 2]
 
     opt_dict: dict[str, str | None] = {"a": "x", "b": None}
     compacted_dict = opt_dict | fp.compact()
-    assert_type(compacted_dict, dict[str, str])
+    assert_type(compacted_dict, Dict[str, str])
     assert compacted_dict == {"a": "x"}
 
     opt_iter: Iterator[int | None] = iter([1, None, 2])
@@ -113,7 +111,7 @@ def test_sequence_and_string_pipe_types() -> None:
     words: list[str] = ["a", "bb", "ccc"]
 
     grouped = words | fp.group_by(len)
-    assert_type(grouped, defaultdict[int, list[str]])
+    assert_type(grouped, DefaultDict[int, List[str]])
     assert dict(grouped) == {1: ["a"], 2: ["bb"], 3: ["ccc"]}
 
     joined = words | fp.join_str(",")
@@ -125,11 +123,11 @@ def test_sequence_and_string_pipe_types() -> None:
     assert trimmed == "value"
 
     first_word = words | fp.first
-    assert_type(first_word, str | None)
+    assert_type(first_word, Optional[str])
     assert first_word == "a"
 
     first_word_called = words | fp.first()
-    assert_type(first_word_called, str | None)
+    assert_type(first_word_called, Optional[str])
     assert first_word_called == "a"
 
     count = words | fp.ilen
@@ -137,31 +135,31 @@ def test_sequence_and_string_pipe_types() -> None:
     assert count == 3
 
     shuffled_words = words | fp.shuffled
-    assert_type(shuffled_words, list[str])
+    assert_type(shuffled_words, List[str])
     assert sorted(shuffled_words) == sorted(words)
 
     chunks = words | fp.lchunks(2)
-    assert_type(chunks, list[list[str]])
+    assert_type(chunks, List[List[str]])
     assert chunks == [["a", "bb"], ["ccc"]]
 
     interposed = words | fp.interpose(0) | fp.to_list
-    assert_type(interposed, list[str | int])
+    assert_type(interposed, List[Union[str, int]])
     assert interposed == ["a", 0, "bb", 0, "ccc"]
 
     reps = ["a", "b", "a"] | fp.count_reps
-    assert_type(reps, defaultdict[str, int])
+    assert_type(reps, DefaultDict[str, int])
     assert dict(reps) == {"a": 2, "b": 1}
 
     walked_list = words | fp.walk(len)
-    assert_type(walked_list, list[int])
+    assert_type(walked_list, List[int])
     assert walked_list == [1, 2, 3]
 
     selected_list = words | fp.select(lambda s: len(s) > 1)
-    assert_type(selected_list, list[str])
+    assert_type(selected_list, List[str])
     assert selected_list == ["bb", "ccc"]
 
     zipped = [1, 2] | fp.zipdict(["a", "b"])
-    assert_type(zipped, dict[str, int])
+    assert_type(zipped, Dict[str, int])
     assert zipped == {"a": 1, "b": 2}
 
     matched = "abc 123" | fp.re_test(r"\d+")
@@ -192,39 +190,39 @@ def test_sequence_and_string_pipe_types() -> None:
 def test_funcy_pipe_additions_types() -> None:
     rows: list[dict[str, int]] = [{"key": 1, "keep": 10}, {"key": 2, "keep": 20}]
     pmapped = rows | fp.pmap(fp.omit(["key"])) | fp.to_list
-    assert_type(pmapped, list[dict[str, int]])
+    assert_type(pmapped, List[Dict[str, int]])
     assert pmapped == [{"keep": 10}, {"keep": 20}]
 
     pmapped_walk_vals = rows | fp.pmap(fp.walk_values(str)) | fp.to_list
-    assert_type(pmapped_walk_vals, list[dict[str, str]])
+    assert_type(pmapped_walk_vals, List[Dict[str, str]])
     assert pmapped_walk_vals == [
         {"key": "1", "keep": "10"},
         {"key": "2", "keep": "20"},
     ]
 
     pmapped_walk_keys = rows | fp.pmap(fp.walk_keys(len)) | fp.to_list
-    assert_type(pmapped_walk_keys, list[dict[int, int]])
+    assert_type(pmapped_walk_keys, List[Dict[int, int]])
     assert pmapped_walk_keys == [{3: 1, 4: 10}, {3: 2, 4: 20}]
 
     pmapped_select = rows | fp.pmap(fp.select_keys(bool)) | fp.to_list
-    assert_type(pmapped_select, list[dict[str, int]])
+    assert_type(pmapped_select, List[Dict[str, int]])
     assert pmapped_select == rows
 
     pmapped_flip = rows | fp.pmap(fp.flip) | fp.to_list
-    assert_type(pmapped_flip, list[dict[int, str]])
+    assert_type(pmapped_flip, List[Dict[int, str]])
     assert pmapped_flip == [{1: "key", 10: "keep"}, {2: "key", 20: "keep"}]
 
     nested: list[tuple[int, ...]] = [(1, 2), (3,)]
     pmapped_lists = nested | fp.pmap(fp.to_list) | fp.to_list
-    assert_type(pmapped_lists, list[list[int]])
+    assert_type(pmapped_lists, List[List[int]])
     assert pmapped_lists == [[1, 2], [3]]
 
     pmapped_prefix = ["a_1", "a_2"] | fp.pmap(fp.cut_prefix("a_")) | fp.to_list
-    assert_type(pmapped_prefix, list[str])
+    assert_type(pmapped_prefix, List[str])
     assert pmapped_prefix == ["1", "2"]
 
     pmapped_pipe = ["a", "bb"] | fp.pmap(fp.pipe(len)) | fp.to_list
-    assert_type(pmapped_pipe, list[int])
+    assert_type(pmapped_pipe, List[int])
     assert pmapped_pipe == [1, 2]
 
     def add_ints(a: int, b: int) -> int:
