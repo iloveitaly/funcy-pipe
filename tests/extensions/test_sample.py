@@ -1,3 +1,5 @@
+import pytest
+
 import funcy_pipe as fp
 
 
@@ -50,17 +52,11 @@ def test_sample_empty_generator():
         return
         yield  # This will never execute
 
-    try:
+    with pytest.raises(IndexError):
         empty_gen() | fp.sample()
-        assert False, "Expected IndexError for empty generator"
-    except IndexError:
-        pass  # This is expected behavior
 
 
 def test_sample_empty_filter():
     """Test sample function with empty filter should raise IndexError"""
-    try:
+    with pytest.raises(IndexError):
         filter(lambda x: x > 10, [1, 2, 3]) | fp.sample()
-        assert False, "Expected IndexError for empty filter"
-    except IndexError:
-        pass  # This is expected behavior
