@@ -245,6 +245,56 @@ def test_funcy_pipe_additions_types() -> None:
     assert_type(piped, int)
     assert piped == 5
 
+    min_bare = nums | fp.min
+    assert_type(min_bare, int)
+    assert min_bare == 1
+
+    min_called = nums | fp.min()
+    assert_type(min_called, int)
+    assert min_called == 1
+
+    min_with_extra = nums | fp.min(0)
+    assert_type(min_with_extra, int)
+    assert min_with_extra == 0
+
+    min_with_list = nums | fp.min([0, 5])
+    assert_type(min_with_list, int)
+    assert min_with_list == 0
+
+    min_with_default = nums | fp.min(default=None)
+    assert_type(min_with_default, Optional[int])
+    assert min_with_default == 1
+
+    words_list: list[str] = ["bb", "a", "ccc"]
+    max_by_len = words_list | fp.max(key=len)
+    assert_type(max_by_len, str)
+    assert max_by_len == "ccc"
+
+    max_str_extra = words_list | fp.max("dddd", key=len)
+    assert_type(max_str_extra, str)
+    assert max_str_extra == "dddd"
+
+    sum_bare = nums | fp.sum
+    assert_type(sum_bare, int)
+    assert sum_bare == 10
+
+    sum_called = nums | fp.sum()
+    assert_type(sum_called, int)
+    assert sum_called == 10
+
+    sum_start = nums | fp.sum(10)
+    assert_type(sum_start, int)
+    assert sum_start == 20
+
+    floats: list[float] = [1.5, 2.5]
+    sum_floats = floats | fp.sum()
+    assert_type(sum_floats, float)
+    assert sum_floats == 4.0
+
+    sum_float_start = nums | fp.sum(0.5)
+    assert_type(sum_float_start, float)
+    assert sum_float_start == 10.5
+
 
 def test_negative_pipe_types() -> None:
     if TYPE_CHECKING:
