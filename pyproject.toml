@@ -1,6 +1,6 @@
 [project]
 name = "funcy-pipe"
-version = "0.15.0"
+version = "0.16.0"
 description = "If Funcy and Pipe had a baby. Decorates all Funcy methods with Pipe superpowers."
 keywords = [
   "python",
