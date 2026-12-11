@@ -1,4 +1,7 @@
+import builtins
+import itertools
 import random
+from collections.abc import Iterable, Mapping
 from functools import reduce
 from operator import getitem, itemgetter
 from typing import Callable
@@ -160,6 +163,93 @@ def dig(path, data, *, default=None):
 _register(dig, PipeSecond)
 
 
+_MISSING = object()
+
+
+def _merge_additional(iterable, additional):
+    if additional is _MISSING:
+        return iterable
+    if isinstance(additional, Iterable) and not isinstance(
+        additional, (str, bytes, bytearray, Mapping)
+    ):
+        return itertools.chain(iterable, additional)
+    return itertools.chain(iterable, (additional,))
+
+
+def min(iterable, additional=_MISSING, *, key=None, default=_MISSING):
+    """Find the minimum value in iterable, optionally including additional values.
+
+    >>> [1, 2, 3] | fp.min()
+    1
+    >>> [1, 2, 3] | fp.min
+    1
+    >>> [1, 2, 3] | fp.min(0)
+    0
+    >>> [1, 2, 3] | fp.min([0, 5])
+    0
+    >>> ["bb", "a", "ccc"] | fp.min(key=len)
+    'a'
+    >>> [] | fp.min(default=None) is None
+    True
+    """
+    items = _merge_additional(iterable, additional)
+    if default is _MISSING:
+        return builtins.min(items) if key is None else builtins.min(items, key=key)
+    return (
+        builtins.min(items, default=default)
+        if key is None
+        else builtins.min(items, key=key, default=default)
+    )
+
+
+_register(min)
+
+
+def max(iterable, additional=_MISSING, *, key=None, default=_MISSING):
+    """Find the maximum value in iterable, optionally including additional values.
+
+    >>> [1, 2, 3] | fp.max()
+    3
+    >>> [1, 2, 3] | fp.max
+    3
+    >>> [1, 2, 3] | fp.max(5)
+    5
+    >>> [1, 2, 3] | fp.max([0, 5])
+    5
+    >>> ["bb", "a", "ccc"] | fp.max(key=len)
+    'ccc'
+    >>> [] | fp.max(default=None) is None
+    True
+    """
+    items = _merge_additional(iterable, additional)
+    if default is _MISSING:
+        return builtins.max(items) if key is None else builtins.max(items, key=key)
+    return (
+        builtins.max(items, default=default)
+        if key is None
+        else builtins.max(items, key=key, default=default)
+    )
+
+
+_register(max)
+
+
+def sum(iterable, start=0):
+    """Sum the values in iterable, with an optional start value.
+
+    >>> [1, 2, 3] | fp.sum()
+    6
+    >>> [1, 2, 3] | fp.sum
+    6
+    >>> [1, 2, 3] | fp.sum(10)
+    16
+    """
+    return builtins.sum(iterable, start)
+
+
+_register(sum)
+
+
 def patch():
     def add_to_module(func):
         """
@@ -186,5 +276,8 @@ def patch():
             detect,
             detect_attr,
             dig,
+            min,
+            max,
+            sum,
         ],
     )
