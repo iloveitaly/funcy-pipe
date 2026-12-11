@@ -1,0 +1,5 @@
+extend-exclude = ["playground.py", "playground/"]
+
+[lint]
+# Preserve the project's existing allowance for assigned lambdas.
+ignore = ["E731"]
