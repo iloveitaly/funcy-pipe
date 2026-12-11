@@ -138,8 +138,7 @@ def exactly_one(comprehension):
     # TODO detect if we are working with a generator/iterator and maybe use first?
 
     if len(comprehension) != 1:
-        # Callers catch Exception; keep that public contract.
-        raise Exception("Expected to find exactly one matching item")  # noqa: TRY002
+        raise ValueError("Expected to find exactly one matching item")
 
     return comprehension[0]
 
