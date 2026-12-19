@@ -51,7 +51,7 @@ Find the first mapping containing all pairs in cond.
 
 Find the first object having all attributes matching cond.
 
-### funcy_pipe.funcy_extensions.dig(path, data, , default=None)
+### funcy_pipe.funcy_extensions.dig(path, data, `*`, default=None)
 
 Dig into nested dict using dot-path string or list of keys.
 Raises KeyError/TypeError if path missing and no default.

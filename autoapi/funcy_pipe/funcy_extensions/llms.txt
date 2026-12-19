@@ -2,12 +2,11 @@
 
 > funcy-pipe: Funcy methods with Pipe-style operators for chainable Python data transformation.
 
-
 2026, Michael Bianco
 
 ## Pages in this subsection
 
-- [funcy_pipe.funcy_extensions](index.html.md): | &#96;where_not&#96;(mappings, &#92;&#42;&#92;&#42;cond)     | Iterates over mappings containing all pairs not in cond.    ...
+- [funcy_pipe.funcy_extensions](index.html.md): | where_not(mappings, &#42;&#42;cond) | Iterates over mappings containing all pairs not in cond. |
 
 ## Optional
 

@@ -271,9 +271,21 @@ import fp
 
 # TODO
 
-- <input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> tests
-- <input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> docs for additional utils
-- <input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> fix typing threading
+-  tests
+-  docs for additional utils
+-  fix typing threading
+
+
+# autoapi/funcy_pipe/index.html.md
+
+# funcy_pipe
+
+## Submodules
+
+* [funcy_pipe.chain](autoapi/funcy_pipe/chain/index.html.md)
+* [funcy_pipe.funcy_extensions](autoapi/funcy_pipe/funcy_extensions/index.html.md)
+* [funcy_pipe.macro](autoapi/funcy_pipe/macro/index.html.md)
+* [funcy_pipe.pipe](autoapi/funcy_pipe/pipe/index.html.md)
 
 
 # autoapi/funcy_pipe/chain/index.html.md
@@ -361,7 +373,7 @@ Find the first mapping containing all pairs in cond.
 
 Find the first object having all attributes matching cond.
 
-### funcy_pipe.funcy_extensions.dig(path, data, , default=None)
+### funcy_pipe.funcy_extensions.dig(path, data, `*`, default=None)
 
 Dig into nested dict using dot-path string or list of keys.
 Raises KeyError/TypeError if path missing and no default.
@@ -382,18 +394,6 @@ KeyError: 'x'
 ```
 
 ### funcy_pipe.funcy_extensions.patch()
-
-
-# autoapi/funcy_pipe/index.html.md
-
-# funcy_pipe
-
-## Submodules
-
-* [funcy_pipe.chain](autoapi/funcy_pipe/chain/index.html.md)
-* [funcy_pipe.funcy_extensions](autoapi/funcy_pipe/funcy_extensions/index.html.md)
-* [funcy_pipe.macro](autoapi/funcy_pipe/macro/index.html.md)
-* [funcy_pipe.pipe](autoapi/funcy_pipe/pipe/index.html.md)
 
 
 # autoapi/funcy_pipe/macro/index.html.md

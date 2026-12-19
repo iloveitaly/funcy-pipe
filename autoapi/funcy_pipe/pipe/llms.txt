@@ -2,7 +2,6 @@
 
 > funcy-pipe: Funcy methods with Pipe-style operators for chainable Python data transformation.
 
-
 2026, Michael Bianco
 
 ## Pages in this subsection

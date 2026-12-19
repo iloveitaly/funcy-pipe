@@ -269,6 +269,6 @@ import fp
 
 # TODO
 
-- <input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> tests
-- <input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> docs for additional utils
-- <input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> fix typing threading
+-  tests
+-  docs for additional utils
+-  fix typing threading
