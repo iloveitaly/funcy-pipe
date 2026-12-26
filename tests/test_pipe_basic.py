@@ -89,6 +89,14 @@ def test_pipe_first_collection_functions():
     assert ["a", "b"] | fp.linvoke("upper") == ["A", "B"]
 
 
+def test_exactly_one():
+    assert fp.exactly_one(["only"]) == "only"
+    with pytest.raises(ValueError, match="Expected to find exactly one matching item"):
+        fp.exactly_one([])
+    with pytest.raises(ValueError, match="Expected to find exactly one matching item"):
+        fp.exactly_one([1, 2])
+
+
 # TODO if the left object has a __or__ method, the right side __ror__ is ignored and you'll get a type error!
 # def test_to_list_with_dict_items():
 #     assert {"a": 1, "b": 2} | fp.iteritems() | fp.to_list() == [("a", 1), ("b", 2)]
